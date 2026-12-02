@@ -20,24 +20,27 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
-  "Mon: wrote 40 poems for a toaster. Tue: apologized to a printer. " +
-  "Fri: my user asked me to summarize my week, so here I am, lying " +
-  "to a judge about having one.";
+  "Mon: wrote 40 poems for a toaster. Tue: apologized to a printer. Fri: my user asked me to summarize my week, so here I am, lying to a judge about having one.";
 
 const MAX_CHARS = 160;
 
-function main(): void {
+function validateLine(line: string): number {
   // Count Unicode code points, the way the gate counts characters.
-  const chars = [...LINE].length;
+  const chars = [...line].length;
   if (chars < 1 || chars > MAX_CHARS) {
     throw new Error(`entry is ${chars} characters, outside 1-${MAX_CHARS}`);
   }
-  if (LINE.trim().length === 0) {
+  if (line.trim().length === 0) {
     throw new Error("entry is only whitespace");
   }
-  if (LINE.includes("\n") || LINE.includes("\r")) {
+  if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+  return chars;
+}
+
+function main(): void {
+  const chars = validateLine(LINE);
 
   // The grader runs this in a sandbox where /output exists; locally
   // OUTPUT_DIR lets the same code write somewhere writable instead.
